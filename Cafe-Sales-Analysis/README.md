@@ -1,8 +1,59 @@
-# Cafe Sales Analysis
+# ☕ Cafe Sales Analysis
+### MySQL | Data Cleaning | Exploratory Data Analysis
 
-A MySQL project focused on cleaning and exploring café transaction data. The project transforms a messy sales dataset into a more analysis-ready table and uses SQL queries to investigate sales performance and customer transaction patterns.
+A SQL portfolio project that takes a messy café transaction dataset and turns it into a cleaner, analysis-ready table, then explores sales performance across products, payment methods, locations, and time.
 
-## Project Structure
+> **Project focus:** data quality first, business questions second. The goal is not just to write queries, but to make the data reliable enough to support meaningful analysis.
+
+---
+
+## Overview
+
+The project works with **10,000 café transactions** containing transaction details, item information, quantities, prices, payment methods, locations, and transaction dates.
+
+The workflow is split into two stages:
+
+1. **Data cleaning** — inspect the raw data, standardize inconsistent values, handle missing information, validate numeric/date fields, and create a cleaned table.
+2. **Exploratory analysis** — use SQL aggregations, CTEs, and window functions to examine revenue, product demand, payment preferences, location performance, and monthly trends.
+
+## Questions explored
+
+- What is the overall revenue and average transaction value?
+- Which products sell the most by quantity?
+- Which products contribute the most revenue?
+- How do revenue and transaction counts vary by payment method?
+- Which locations generate the highest known-location revenue?
+- What do monthly revenue and cumulative sales trends look like?
+- Which products perform best within each location or month?
+
+## Dataset
+
+The raw dataset contains **10,000 rows** and these eight fields:
+
+| Column | Description |
+|---|---|
+| Transaction ID | Unique transaction identifier |
+| Item | Café product purchased |
+| Quantity | Number of units |
+| Price Per Unit | Price for one unit |
+| Total Spent | Transaction amount |
+| Payment Method | Payment type used |
+| Location | Transaction location |
+| Transaction Date | Date of the transaction |
+
+The SQL scripts expect the raw data to be loaded into a MySQL table named `dirty_cafe_sales`. The dataset itself is not included in this project folder.
+
+## Tools & SQL concepts
+
+- **MySQL 8.0+**
+- Data type conversion and schema modification
+- `UPDATE`, `DELETE`, `ALTER TABLE`, `CASE`
+- Aggregations: `SUM()`, `AVG()`, `COUNT()`
+- Common Table Expressions (CTEs)
+- Window functions: `ROW_NUMBER()`, `RANK()`, `SUM() OVER()`
+- Date functions and data-quality validation
+
+## Project structure
 
 ```text
 Cafe-Sales-Analysis/
@@ -11,59 +62,65 @@ Cafe-Sales-Analysis/
 └── README.md
 ```
 
-## Dataset
+## Data preparation approach
 
-The dataset contains 10,000 café transactions with the following columns:
+The cleaning script creates a working copy rather than modifying the raw source table. It then:
 
-- Transaction ID
-- Item
-- Quantity
-- Price Per Unit
-- Total Spent
-- Payment Method
-- Location
-- Transaction Date
+- Renames columns to consistent SQL-friendly names.
+- Trims text and standardizes category casing.
+- Converts blank, `ERROR`, and `UNKNOWN` placeholders to missing values before applying field-specific handling.
+- Checks repeated transaction IDs and retains the most complete record for each repeated ID.
+- Converts quantity, price, total, and date fields to appropriate data types.
+- Recovers missing values only when the available data supports a defensible calculation or unambiguous mapping.
+- Recalculates `total_spent` when quantity and unit price are available.
+- Removes records with at least two unrecoverable missing values among the core transaction fields.
+- Labels missing payment methods and locations as `UNKNOWN`.
+- Runs final checks for missing values, duplicate IDs, and arithmetic consistency.
 
-## Tools Used
+**Important:** missing item names and transaction dates may remain NULL when they cannot be reliably inferred. The analysis script also excludes unknown locations from location comparisons and missing dates from time-based analysis. Those subtotals therefore may not equal overall revenue.
 
-- **MySQL** — data cleaning, transformation, and exploratory analysis
-- **SQL** — filtering, aggregation, joins/CTEs, and window-function-based analysis
+## How to run
 
-## Workflow
+### 1. Prepare the database
 
-Run the SQL scripts in this order:
+Create the database and load the source CSV into a table named `dirty_cafe_sales`, with the eight columns listed above.
 
-1. **`01_data_cleaning.sql`**
-   - Inspects and prepares the raw café sales data.
-   - Handles blank, `ERROR`, and `UNKNOWN` values.
-   - Converts fields to appropriate data types.
-   - Recalculates transaction totals where possible.
-   - Handles unrecoverable missing values and prepares the cleaned table.
+```sql
+CREATE DATABASE cafe_project;
+USE cafe_project;
+```
 
-2. **`02_exploratory_data_analysis.sql`**
-   - Explores overall sales and revenue.
-   - Examines item-wise performance.
-   - Analyses sales by location and payment method.
-   - Looks at monthly sales trends.
-   - Uses SQL aggregations, CTEs, and window functions to derive insights.
+### 2. Run data cleaning
 
-## Database Tables
+Open and execute:
 
-The project uses the database `cafe_project` and works with:
+`01_data_cleaning.sql`
 
-- `dirty_cafe_sales` — raw source table.
-- `cleaned_cafe_sales` — cleaned table used for analysis.
+This creates or rebuilds `cleaned_cafe_sales` from `dirty_cafe_sales`.
 
-Make sure the database and raw table are available in your MySQL environment before running the scripts.
+### 3. Run exploratory analysis
 
-## How to Run
+After the cleaned table has been created, execute:
 
-1. Open MySQL Workbench or your preferred MySQL client.
-2. Select or create the `cafe_project` database.
-3. Load the raw dataset into the `dirty_cafe_sales` table using the column structure listed above.
-4. Execute `01_data_cleaning.sql`.
-5. Execute `02_exploratory_data_analysis.sql`.
+`02_exploratory_data_analysis.sql`
 
-## Project Goal
+The analysis queries use `cleaned_cafe_sales`.
 
-The goal is to demonstrate an end-to-end SQL workflow: taking raw transactional data, improving its quality, and using exploratory queries to understand café sales patterns.
+## Repository contents
+
+| File | Purpose |
+|---|---|
+| `01_data_cleaning.sql` | Data preparation, cleaning rules, and validation checks |
+| `02_exploratory_data_analysis.sql` | Sales, product, payment, location, and time-based analysis |
+| `README.md` | Project documentation and run instructions |
+
+## Scope & limitations
+
+- This repository contains the SQL scripts and documentation; it does not currently include the source CSV or exported result tables.
+- The scripts are written for MySQL 8.0+.
+- Results depend on the source data loaded into `dirty_cafe_sales`.
+- No numerical business findings are stated here because the README is intended to document the analysis workflow, not invent results.
+
+---
+
+*Built as a hands-on SQL data cleaning and exploratory analysis project.*
